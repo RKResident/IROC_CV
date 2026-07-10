@@ -217,7 +217,7 @@ def main():
     p_det.add_argument("--model", default="dinov2_vits14")
     p_det.add_argument("--max_side", type=int, default=798)
     p_det.add_argument("--downscale_size", type=int, default=128, help="Hard operational constraint")
-    p_det.add_argument("--percentile", type=float, default=90, help="Novelty percentile cutoff (used unless --threshold set)")
+    p_det.add_argument("--percentile", type=float, default=80, help="Novelty percentile cutoff (used unless --threshold set)")
     p_det.add_argument("--threshold", type=float, default=None)
     p_det.add_argument("--min_area_patches", type=int, default=1)
     p_det.add_argument("--iou_thresh", type=float, default=0.3)
