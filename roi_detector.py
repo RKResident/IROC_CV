@@ -51,6 +51,7 @@ get the close-up frame that stage 2 will classify.
 """
 
 import argparse
+import json
 import math
 from pathlib import Path
 
@@ -140,8 +141,6 @@ def pixel_box_to_recapture_target(
     in image coordinates; sign convention should be adjusted to match your
     flight controller's frame.
     """
-
-    print(box)
     x0, y0, x1, y1, score, _ = box
     orig_w, orig_h = orig_size
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
@@ -217,7 +216,7 @@ def main():
     p_det.add_argument("--model", default="dinov2_vits14")
     p_det.add_argument("--max_side", type=int, default=798)
     p_det.add_argument("--downscale_size", type=int, default=128, help="Hard operational constraint")
-    p_det.add_argument("--percentile", type=float, default=80, help="Novelty percentile cutoff (used unless --threshold set)")
+    p_det.add_argument("--percentile", type=float, default=90, help="Novelty percentile cutoff (used unless --threshold set)")
     p_det.add_argument("--threshold", type=float, default=None)
     p_det.add_argument("--min_area_patches", type=int, default=1)
     p_det.add_argument("--iou_thresh", type=float, default=0.3)
@@ -225,6 +224,7 @@ def main():
     p_det.add_argument("--hfov_deg", type=float, default=60.0)
     p_det.add_argument("--vfov_deg", type=float, default=45.0)
     p_det.add_argument("--recapture_altitude_m", type=float, default=None, help="Fixed recapture altitude; omit to auto-size per ROI")
+    p_det.add_argument("--rois_out", default=None, help="Optional path to save detected ROI boxes as JSON, for stage 2 (crop + classify) to consume")
 
     args = parser.parse_args()
     print(f"Device: {DEVICE}")
@@ -254,6 +254,7 @@ def main():
     if not query_paths:
         raise FileNotFoundError(f"No images found in {args.query_dir}")
 
+    rois_data = {}
     for qp in query_paths:
         img = load_image(qp, args.downscale_size)
         rois, orig_size = detect_rois(
@@ -267,6 +268,7 @@ def main():
             max_side=args.max_side,
         )
         print(f"{qp.name}: {len(rois)} candidate ROI(s)")
+        image_rois = []
         for box in rois:
             target = pixel_box_to_recapture_target(
                 box,
@@ -281,9 +283,21 @@ def main():
                 f"novelty={box[4]:.3f}  -> recapture: dx={target['dx_m']:.2f}m "
                 f"dy={target['dy_m']:.2f}m  descend_to={target['recapture_altitude_m']:.2f}m"
             )
+            image_rois.append(
+                {
+                    "box": [box[0], box[1], box[2], box[3]],
+                    "novelty": box[4],
+                    "recapture_target": target,
+                }
+            )
+        rois_data[qp.name] = image_rois
         draw_boxes(img, rois, out_dir / qp.name)
 
     print(f"Annotated ROI previews written to {out_dir}/")
+    if args.rois_out:
+        with open(args.rois_out, "w") as f:
+            json.dump(rois_data, f, indent=2)
+        print(f"ROI boxes saved to {args.rois_out}")
     print(
         "\nNext step: command the recapture for each ROI target above, then run "
         "dino_patch_localization.py with --downscale_size 0 on the recaptured "
