@@ -16,4 +16,5 @@ testing/
 testing.py/
 background_embed.npz/
 cv_annot.py/
+cv_object_detections/
 rois_80_json
