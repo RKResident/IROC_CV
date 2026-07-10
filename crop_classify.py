@@ -61,6 +61,8 @@ from iroc import (
     draw_boxes,
     round_to_patch_multiple,
     PATCH_SIZE,
+    parse_feature_name,
+    IMG_EXTS,
 )
 
 FEATURE_INDEX_PATTERN = re.compile(r"(\d+)$")
@@ -127,6 +129,101 @@ def select_tier(crop_grid_shape, tiered_descriptors: dict):
     )
 
 
+def build_reference_descriptors_rotated(ref_dir, model, max_side, downscale_size, angle):
+    """Same grouping/pooling logic as load_reference_descriptors, but each
+    reference image is rotated by `angle` degrees before embedding.
+    Rotation is done WITHOUT expanding the canvas (same square dims in,
+    same square dims out) so the patch-grid size stays identical across
+    angles - that keeps this orthogonal to tier selection, which relies on
+    grid size. The corners left empty by rotation get filled black; at
+    small angles this is a minor, unavoidable artifact of brute-force
+    rotating a square crop rather than resampling from a wider source."""
+    ref_root = Path(ref_dir)
+    paths = sorted(p for p in ref_root.glob("*") if p.suffix.lower() in IMG_EXTS)
+    if not paths:
+        raise FileNotFoundError(f"No images found in {ref_dir}")
+    grouped = {}
+    for p in paths:
+        grouped.setdefault(parse_feature_name(p), []).append(p)
+
+    descriptors = {}
+    for fname, flist in grouped.items():
+        all_patches = []
+        for p in flist:
+            img = load_image(p, downscale_size)
+            if angle:
+                img = img.rotate(angle, resample=Image.BICUBIC, expand=False)
+            patches, _, _ = embed_patches(model, img, max_side)
+            if len(patches) == 0:
+                continue
+            all_patches.append(patches)
+        if not all_patches:
+            continue
+        pooled = np.concatenate(all_patches, axis=0).mean(axis=0)
+        pooled = pooled / (np.linalg.norm(pooled) + 1e-8)
+        descriptors[fname] = pooled
+    return descriptors
+
+
+def build_tiered_rotated_reference_descriptors(ref_dir, model, max_side, tiers, rotations):
+    """Nested bank: tier -> angle -> {feature_name: descriptor}. Combines
+    the scale-tiering idea with brute-force orientation matching: scale is
+    picked per-crop via grid size (select_tier), orientation is picked by
+    brute force at classification time since there's no cheap proxy for
+    heading mismatch the way patch-grid size is a proxy for scale."""
+    tiered = {}
+    for tier in tiers:
+        angle_descs = {}
+        for angle in rotations:
+            print(f"  building reference descriptors at tier={tier}px, rotation={angle} deg...")
+            angle_descs[angle] = build_reference_descriptors_rotated(
+                ref_dir, model, max_side, tier, angle
+            )
+        tiered[tier] = angle_descs
+    return tiered
+
+
+def classify_crop_multirotation(descriptor, angle_reference_descriptors: dict, background_descriptor):
+    """Brute-force over rotations: for each reference feature, take the
+    BEST (max) cosine similarity across every candidate orientation, then
+    rank features (and background) by that best score. Background is
+    compared at a single fixed orientation only - generic terrain texture
+    is far less orientation-sensitive than a specific feature's shape, so
+    brute-forcing rotations for it isn't worth the extra compute."""
+    scores = {"__background__": float(descriptor @ background_descriptor)}
+    best_angle = {}
+
+    feature_names = set()
+    for angle_descs in angle_reference_descriptors.values():
+        feature_names.update(angle_descs.keys())
+
+    for fname in feature_names:
+        best_score, best_ang = -1.0, None
+        for angle, angle_descs in angle_reference_descriptors.items():
+            if fname not in angle_descs:
+                continue
+            s = float(descriptor @ angle_descs[fname])
+            if s > best_score:
+                best_score, best_ang = s, angle
+        scores[fname] = best_score
+        best_angle[fname] = best_ang
+
+    ranked = sorted(scores.items(), key=lambda kv: -kv[1])
+    best_label, best_score = ranked[0]
+    second_label, second_score = ranked[1] if len(ranked) > 1 else (None, None)
+    margin = best_score - second_score if second_score is not None else None
+
+    return {
+        "label": best_label,
+        "score": best_score,
+        "runner_up": second_label,
+        "runner_up_score": second_score,
+        "margin": margin,
+        "all_scores": scores,
+        "best_angle": best_angle.get(best_label),
+    }
+
+
 def crop_with_padding(img: Image.Image, box, pad_frac: float = 0.15):
     """Crop box out of img, expanded by pad_frac of the box's own size on
     each side. Stage-1 boxes come from a coarse 9x9 grid and are often
@@ -162,7 +259,7 @@ def embed_crop_descriptor(model, crop_img: Image.Image, max_side: int = 798):
 def classify_crop(descriptor, reference_descriptors: dict, background_descriptor):
     """Cosine similarity against every reference feature plus the single
     background descriptor; returns the ranked list and the top pick."""
-    scores = {}
+    scores = {"__background__": float(descriptor @ background_descriptor)}
     for fname, ref_desc in reference_descriptors.items():
         scores[fname] = float(descriptor @ ref_desc)
 
@@ -192,6 +289,7 @@ def main():
     parser.add_argument("--max_side", type=int, default=798)
     parser.add_argument("--query_downscale_size", type=int, default=128)
     parser.add_argument("--ref_tiers", default="128,64,32,16", help="Comma-separated square downscale sizes to build reference descriptors at (must each be <= 128, the camera's hard-constraint resolution). The crop is matched against whichever tier's effective detail level is closest to its own.")
+    parser.add_argument("--rotations", default="0,90,180,270", help="Comma-separated candidate rotation angles (degrees) to brute-force reference descriptors at, since reference and query/recapture headings may not match. Use a finer step (e.g. every 30-45 deg) if features are directionally asymmetric and coarse steps aren't enough.")
     parser.add_argument("--pad_frac", type=float, default=0.05, help="Padding added around each stage-1 box before cropping, as a fraction of box size")
     parser.add_argument("--margin_flag", type=float, default=0.05, help="If the winning score's margin over the runner-up is below this, flag the classification as low-confidence")
     args = parser.parse_args()
@@ -199,16 +297,18 @@ def main():
     print(f"Device: {DEVICE}")
     model = load_model(args.model)
 
-    print(f"Building tiered reference descriptors from {args.ref_dir}...")
+    print(f"Building tiered, rotation-aware reference descriptors from {args.ref_dir}...")
     ref_tiers = [int(t) for t in args.ref_tiers.split(",")]
+    rotations = [int(a) for a in args.rotations.split(",")]
     if any(t > 128 for t in ref_tiers):
         print("WARNING: --ref_tiers includes a value above 128, the camera's hard-constraint resolution - "
               "that tier can only replicate the native reference, not exceed it.")
-    tiered_reference_descriptors = build_tiered_reference_descriptors(
-        args.ref_dir, model, args.max_side, ref_tiers
+    tiered_reference_descriptors = build_tiered_rotated_reference_descriptors(
+        args.ref_dir, model, args.max_side, ref_tiers, rotations
     )
-    for tier, descs in tiered_reference_descriptors.items():
-        print(f"  tier={tier}px: {len(descs)} features")
+    for tier, angle_descs in tiered_reference_descriptors.items():
+        n_features = len(next(iter(angle_descs.values())))
+        print(f"  tier={tier}px: {n_features} features x {len(rotations)} rotation(s)")
 
     background_descriptor = load_background_average(args.background_bank)
 
@@ -237,12 +337,13 @@ def main():
                 print(f"  ROI {i}: empty crop, skipping")
                 continue
             tier = select_tier(crop_grid_shape, tiered_reference_descriptors)
-            result = classify_crop(descriptor, tiered_reference_descriptors[tier], background_descriptor)
+            result = classify_crop_multirotation(descriptor, tiered_reference_descriptors[tier], background_descriptor)
             result["tier"] = tier
             flag = " [LOW CONFIDENCE]" if (result["margin"] or 0) < args.margin_flag else ""
             print(
                 f"  ROI {i}: {result['label']}  score={result['score']:.3f}  "
-                f"margin_over_runner_up={result['margin']:.3f}  tier={tier}px{flag}"
+                f"margin_over_runner_up={result['margin']:.3f}  tier={tier}px  "
+                f"angle={result['best_angle']}deg{flag}"
             )
             # crop.save(out_dir / f"{Path(image_name).stem}_roi{i}_{result['label']}.jpg")
         # draw_boxes(img, roi["box"] + [roi["novelty"] + ['ROI']])
