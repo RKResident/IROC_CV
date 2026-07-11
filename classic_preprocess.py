@@ -86,7 +86,7 @@ def process_dir(in_dir: str, out_dir: str, clip_limit: float, tile_size: int) ->
         print(f"WARNING: no images found in {in_dir}")
         return
     for p in paths:
-        process_image(p, out_dir / p.name, clip_limit, tile_size)
+        process_image(p, out_dir / p.name, float(clip_limit), tile_size)
     print(f"{in_dir} -> {out_dir}: {len(paths)} images processed")
 
 
@@ -98,7 +98,7 @@ def main():
     parser.add_argument("--tile_size", type=int, default=8, help="CLAHE tile grid size (square)")
     args = parser.parse_args()
 
-    process_dir(args.dir, args.out_dir, args.dir, args.out_dir)
+    process_dir(args.dir, args.out_dir, clip_limit=args.clip_limit, tile_size=args.tile_size)
 
 if __name__ == "__main__":
     main()
