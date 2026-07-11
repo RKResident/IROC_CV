@@ -68,6 +68,7 @@ def load_model(model_name: str = "dinov2_vits14"):
     """Load a DINOv2 backbone. 'vits14' is the smallest (21M params) -
     the right starting point for an eventual Jetson Orin Nano deployment."""
     model = torch.hub.load("facebookresearch/dinov2", model_name)
+    # model = torch.hub.load("facebookresearch/dino:main", model_name)
     model.eval().to(DEVICE)
     return model
 

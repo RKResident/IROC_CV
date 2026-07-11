@@ -18,3 +18,8 @@ background_embed.npz/
 cv_annot.py/
 cv_object_detections/
 rois_80_json
+test_flight_classifications_3
+test_flight_classifications_64
+test_flight_classifications_64_v1
+test_flight_detections_64
+test_flight_detections_64_v1
