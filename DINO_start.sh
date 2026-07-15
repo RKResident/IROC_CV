@@ -4,7 +4,7 @@
 set -e
 
 # Define the working directory
-WORKDIR="/home/gourav/IROC_CV"
+WORKDIR="$HOME/IROC_CV"
 
 echo "Navigating to $WORKDIR..."
 cd "$WORKDIR" || { echo "Directory not found! Exiting."; exit 1; }
