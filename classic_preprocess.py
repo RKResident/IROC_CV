@@ -35,14 +35,14 @@ import numpy as np
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 
 
-def zscore_whiten(img_float: np.ndarray, eps: float = 1e-5) -> np.ndarray:
+def zscore_whiten(img_float: np.ndarray, eps: float = 1e-6) -> np.ndarray:
     """Standardize each channel independently: (x - mean) / std. Unlike
     PCA whitening, this doesn't rotate into a decorrelated basis - each
     output channel stays aligned with its original RGB channel, just
     recentered and rescaled to unit variance."""
     flat = img_float.reshape(-1, img_float.shape[-1])
-    mean = flat.mean(axis=0)
-    std = flat.std(axis=0)
+    mean = flat.mean(axis=(0)) # Compute the mean of each column of the imagee
+    std = flat.std(axis=(0)) # Compute the std deviation for each of the pixel values in each column of the image 
     return (img_float - mean) / (std + eps)
 
 
