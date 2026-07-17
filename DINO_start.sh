@@ -1,7 +1,12 @@
 #!/bin/bash
 set -e
 
+<<<<<<< HEAD
 WORKDIR="/home/gourav/IROC_CV"
+=======
+# Define the working directory
+WORKDIR="$HOME/IROC_CV"
+>>>>>>> 3fd2aa9e452fe123fb212312d206f6a1fb458cc5
 
 echo "Navigating to $WORKDIR..."
 cd "$WORKDIR" || { echo "Directory not found! Exiting."; exit 1; }
