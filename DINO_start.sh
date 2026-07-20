@@ -1,18 +1,18 @@
 #!/bin/bash
+
 set -e
 
-<<<<<<< HEAD
-WORKDIR="/home/gourav/IROC_CV"
-=======
+
+#WORKDIR="/home/gourav/IROC_CV"
 # Define the working directory
-WORKDIR="$HOME/IROC_CV"
->>>>>>> 3fd2aa9e452fe123fb212312d206f6a1fb458cc5
+WORKDIR="$HOME/IROC_CV/"
+
 
 echo "Navigating to $WORKDIR..."
 cd "$WORKDIR" || { echo "Directory not found! Exiting."; exit 1; }
 
 # Hardcoding the exact venv Python that contains OpenCV
-PYTHON_EXEC="/home/gourav/venv-ardupilot/bin/python3"
+PYTHON_EXEC="/home/gourav/.pyenv/shims/python3"
 
 # --- DYNAMIC FLIGHT FOLDER SELECTION ---
 # If an argument is passed (like from the Jetson), use it.
@@ -36,7 +36,7 @@ echo "====================================="
 
 echo "--- Starting Preprocessing ---"
 # Changed from test_flight/ to arena/$FLIGHT_FOLDER/
-$PYTHON_EXEC classic_preprocess.py --dir "arena/$FLIGHT_FOLDER/" --out_dir test_flight_processed/
+$PYTHON_EXEC classic_preprocess.py --dir "arena/$FLIGHT_FOLDER" --out_dir test_flight_processed/
 $PYTHON_EXEC classic_preprocess.py --dir test_flight_references --out_dir test_flight_references_processed/
 $PYTHON_EXEC classic_preprocess.py --dir test_flight_bg/ --out_dir test_flight_bg_processed/
 

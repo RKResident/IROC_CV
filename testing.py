@@ -9,9 +9,9 @@ import argparse
 # Edit this dictionary to match your dataset.
 # ------------------------------------------------------------------
 FEATURE_MAP = {
-    1: "oxide",
-    2: "tworock",
-    3: "ice",
+    1: "red oxide deposit",
+    2: " reflective ice patch",
+    3: "",
     4: "ring",
     5: "grey",
     6: "tri",
