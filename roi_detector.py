@@ -184,7 +184,7 @@ def detect_rois(
     threshold=None,
     percentile=90,
     min_area_patches=1,
-    iou_thresh=0.3,
+    iou_thresh=0.5,
     max_side=798,
 ):
     patch_tokens, grid_shape, orig_size = embed_patches(model, img, max_side)
