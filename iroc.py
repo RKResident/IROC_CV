@@ -16,13 +16,15 @@ Pipeline:
      (not just CLS), pool all of a feature's patches into one L2-normalized
      descriptor vector.
   3. Downscale each image (reference and query alike) to the operational
-     resolution (default 128x128 square - bandwidth/storage constraint for
-     onboard use) BEFORE embedding. Note: at 128x128 the patch grid works
-     out to only ~9x9 (81) patches, so bounding boxes are correspondingly
-     coarse/blocky and closely-spaced features can merge into one
-     detection - this is the resolution/localization-precision trade-off
-     the operational constraint imposes. Set --downscale_size 0 to disable
-     and localize at native resolution instead.
+     resolution (default 128x128 square - contest hard constraint, applies
+     at every stage of processing, every run) BEFORE embedding. Note: at
+     128x128 the patch grid works out to only ~9x9 (81) patches, so
+     bounding boxes are correspondingly coarse/blocky and closely-spaced
+     features can merge into one detection - this is the
+     resolution/localization-precision trade-off the operational
+     constraint imposes. --downscale_size 0 (native resolution) exists
+     only for local ablation/debugging comparisons - it must NOT be used
+     for anything that counts as a real/contest run.
   4. For each feature descriptor, compute cosine similarity against every
      query patch -> a similarity heatmap over the query image.
   5. Threshold the heatmap (fixed value or per-image percentile), run
@@ -31,14 +33,14 @@ Pipeline:
      overlap), then draw + save results.
 
 Usage:
-  python dino_patch_localization.py \
+  python iroc.py \
       --query_dir ./drone_raw \
       --ref_dir ./reference_features \
       --out_dir ./localized \
       --threshold 0.55
 
   # or, adaptive per-feature cutoff instead of a fixed cosine threshold:
-  python dino_patch_localization.py \
+  python iroc.py \
       --query_dir ./drone_raw --ref_dir ./reference_features \
       --percentile 97
 
@@ -341,7 +343,7 @@ def main():
     parser.add_argument("--min_area_patches", type=int, default=2, help="Discard connected components smaller than this many patches")
     parser.add_argument("--iou_thresh", type=float, default=0.3, help="IoU threshold for cross-feature NMS")
     parser.add_argument("--max_side", type=int, default=798, help="Cap on the longer resized side (must stay a multiple of 14 after rounding); only relevant when --downscale_size 0")
-    parser.add_argument("--downscale_size", type=int, default=128, help="Square operational resolution applied to reference AND query images before embedding (matches onboard bandwidth/storage constraint). Set to 0 to disable and localize at native resolution instead.")
+    parser.add_argument("--downscale_size", type=int, default=128, help="Square operational resolution applied to reference AND query images before embedding (128x128 is a hard contest constraint applying at every stage - do not change for a real run). Set to 0 to disable and localize at native resolution instead, for local ablation/debugging comparisons only.")
     parser.add_argument(
         "--mask_dir",
         default=None,

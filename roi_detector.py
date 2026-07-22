@@ -1,53 +1,68 @@
 """
-Stage 1 of a two-stage detect-then-recapture pipeline for Martian terrain
+Stage 1 of a two-stage detect-then-classify pipeline for Martian terrain
 drone surveys.
+
+IMPORTANT - contest constraint: every image is capped at 128x128 at EVERY
+stage of processing, always. There is no "native resolution" stage
+anywhere in this pipeline (an earlier version of this docstring described
+stage 2 as running at native resolution via --downscale_size 0 on a
+recaptured close-up - that's no longer valid and must not be used for a
+real run; see iroc.py's --downscale_size flag, which exists for local
+ablation/experimentation only). "Recapture" below means re-centering and
+descending toward an ROI, which improves effective ground-sample distance
+(how much real-world terrain each of the 128x128 pixels covers) - it does
+NOT mean capturing at a higher pixel resolution.
 
 Rationale
 ---------
-dino_patch_localization.py does everything in one shot on a 128x128 frame:
-embed -> match against N known reference features -> box. At 128x128 the
-DINOv2 patch grid is only ~9x9, so that single pass is being asked to solve
-localization AND identification at a resolution that's really only good
-for the former. Closely-spaced features merge into one blob (noted in the
-original script's docstring) precisely because identification needs finer
-granularity than 128x128 can give.
+iroc.py's localize_features_in_query() does everything in one shot on a
+128x128 frame: embed -> match against N known reference features -> box.
+At 128x128 the DINOv2 patch grid is only ~9x9, so that single pass is
+being asked to solve localization AND identification off a grid that's
+really only fine enough for the former. Closely-spaced features merge
+into one blob because distinguishing between similar-looking features
+needs more localized comparisons than a single whole-frame pass against
+N references gives you - not more pixels, just a less cluttered
+comparison.
 
-This script splits the problem:
+This script splits the problem - both stages still hard-capped at
+128x128, no resolution increase involved anywhere:
 
-  Stage 1 (this script, runs on the 128x128 operational frame - hard
-           constraint preserved): don't try to identify *which* feature
-           is present. Just score "does this patch look different from
+  Stage 1 (this script): don't try to identify *which* feature is
+           present. Just score "does this patch look different from
            ordinary background terrain?" via distance to a small bank of
            background patch-embedding clusters. Output: coarse ROI boxes
-           + a recapture target (lateral offset, suggested altitude) for
-           each.
+           + a recapture target (lateral offset, suggested descent) for
+           each, so the drone can re-center and descend over it.
 
-  Stage 2 (not in this file - it's dino_patch_localization.py run with
-           --downscale_size 0 on the *recaptured* close-up image): now
-           that you're centered on a single object at native resolution,
-           run the existing per-feature cosine-similarity matcher to
-           actually identify it.
+  Stage 2 (crop_classify.py, not in this file): crop each ROI out of the
+           recaptured (still 128x128) frame, and compare that isolated
+           crop against every reference feature descriptor. Isolating the
+           crop first - a one-crop-vs-N-references match instead of a
+           whole-cluttered-frame-vs-N-references match - is what actually
+           helps here, not additional pixels.
 
 Usage
 -----
   # 1) Build a background bank from images of plain/empty terrain
   #    (no features of interest in them - just representative ground texture).
-  python stage1_saliency_roi.py build-background \
+  python roi_detector.py build-background \
       --background_dir ./background_terrain \
       --out ./background_bank.npz
 
   # 2) Run stage-1 detection over raw drone frames
-  python stage1_saliency_roi.py detect \
+  python roi_detector.py detect \
       --query_dir ./drone_raw \
       --background_bank ./background_bank.npz \
       --out_dir ./stage1_rois \
-      --altitude_m 3.0 --hfov_deg 60 --vfov_deg 45 \
+      --hfov_deg 60 --vfov_deg 45 \
       --recapture_altitude_m 0.5
 
 Each detected ROI is printed with a suggested recapture target
 (dx_m, dy_m ground offset from current nadir point, and a suggested
 descent altitude) so the drone/gimbal controller can be commanded to go
-get the close-up frame that stage 2 will classify.
+get the close-up frame - still 128x128 - that stage 2 (crop_classify.py)
+will classify.
 """
 
 import argparse
@@ -129,12 +144,16 @@ def saliency_heatmap(patch_tokens, grid_shape, background_centroids):
 
 
 def pixel_box_to_recapture_target(
-    box, orig_size, altitude_m, hfov_deg, vfov_deg, recapture_altitude_m=None
+    box, orig_size, drone_z, hfov_deg, vfov_deg,
+    drone_x, drone_y,
+        recapture_altitude_m=None
 ):
     """Convert a pixel ROI box (from the 128x128 frame) into a ground-frame
     recapture target: lateral offset (dx_m, dy_m) from the current nadir
     point, plus a suggested descent altitude that would roughly frame the
-    ROI at native resolution for stage-2 identification.
+    ROI more tightly within the (still 128x128) recaptured frame - i.e.
+    improve effective ground-sample distance, not pixel count - for
+    stage-2 identification.
 
     Assumes a nadir-pointing camera and flat local ground (fine for
     drone-scale offsets). dx is right-positive, dy is forward/down-positive
@@ -146,8 +165,8 @@ def pixel_box_to_recapture_target(
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
 
     # ground footprint of the current frame at this altitude
-    ground_w = 2 * altitude_m * math.tan(math.radians(hfov_deg) / 2.0)
-    ground_h = 2 * altitude_m * math.tan(math.radians(vfov_deg) / 2.0)
+    ground_w = 2 * drone_z * math.tan(math.radians(hfov_deg) / 2.0)
+    ground_h = 2 * drone_z * math.tan(math.radians(vfov_deg) / 2.0)
 
     # offset of box center from image center, normalized to [-0.5, 0.5]
     nx = (cx / orig_w) - 0.5
@@ -161,18 +180,21 @@ def pixel_box_to_recapture_target(
     roi_h_m = ((y1 - y0) / orig_h) * ground_h
     roi_span_m = max(roi_w_m, roi_h_m, 1e-3)
 
-    if recapture_altitude_m is None:
-        # choose an altitude where the ROI fills roughly half the frame
-        target_frac = 0.5
-        recapture_altitude_m = roi_span_m / (
-            2 * target_frac * math.tan(math.radians(min(hfov_deg, vfov_deg)) / 2.0)
-        )
+    """Removed recapture altitude, not removing input param cuz headahce"""
+    # if recapture_altitude_m is None:
+    #     # choose an altitude where the ROI fills roughly half the frame
+    #     target_frac = 0.5
+    #     recapture_altitude_m = roi_span_m / (
+    #         2 * target_frac * math.tan(math.radians(min(hfov_deg, vfov_deg)) / 2.0)
+    #     )
 
     return {
         "dx_m": dx_m,
         "dy_m": dy_m,
+        "global_x": drone_x + dx_m,
+        "global_y": drone_y + dy_m,
         "roi_span_m": roi_span_m,
-        "recapture_altitude_m": recapture_altitude_m,
+        # "recapture_altitude_m": recapture_altitude_m,
         "score": score,
     }
 
@@ -220,7 +242,6 @@ def main():
     p_det.add_argument("--threshold", type=float, default=None)
     p_det.add_argument("--min_area_patches", type=int, default=2)
     p_det.add_argument("--iou_thresh", type=float, default=0.3)
-    p_det.add_argument("--altitude_m", type=float, default=3.0, help="Current survey altitude")
     p_det.add_argument("--hfov_deg", type=float, default=60.0)
     p_det.add_argument("--vfov_deg", type=float, default=45.0)
     p_det.add_argument("--recapture_altitude_m", type=float, default=None, help="Fixed recapture altitude; omit to auto-size per ROI")
@@ -255,8 +276,22 @@ def main():
         raise FileNotFoundError(f"No images found in {args.query_dir}")
 
     rois_data = {}
+    next_roi_id = 0  # serial, unique across the whole run/output json - carried
+                      # through to classifications.json by crop_classify.py so
+                      # labels can be matched back to the exact ROI later
     for qp in query_paths:
         img = load_image(qp, args.downscale_size)
+
+        # Split by double underscores to separate position, orientation, and timestamp
+        pos_part = qp.name.split("__")[0]
+
+        # Parse each key-value pair
+        coords = dict(item.split(":") for item in pos_part.split("_"))
+
+        drone_x = float(coords["x"])
+        drone_y = float(coords["y"])
+        drone_z = float(coords["z"])
+
         rois, orig_size = detect_rois(
             model,
             img,
@@ -273,23 +308,27 @@ def main():
             target = pixel_box_to_recapture_target(
                 box,
                 orig_size,
-                altitude_m=args.altitude_m,
+                drone_z=drone_z,
+                drone_x=drone_x,
+                drone_y=drone_y,
                 hfov_deg=args.hfov_deg,
                 vfov_deg=args.vfov_deg,
-                recapture_altitude_m=args.recapture_altitude_m,
             )
             print(
                 f"  box=({box[0]:.0f},{box[1]:.0f},{box[2]:.0f},{box[3]:.0f}) "
                 f"novelty={box[4]:.3f}  -> recapture: dx={target['dx_m']:.2f}m "
-                f"dy={target['dy_m']:.2f}m  descend_to={target['recapture_altitude_m']:.2f}m"
+                f"dy={target['dy_m']:.2f}m "
+                f"global_x={target['global_x']:.3f}, global_y={target['global_y']:.3f}"
             )
             image_rois.append(
                 {
+                    "roi_id": next_roi_id,
                     "box": [box[0], box[1], box[2], box[3]],
                     "novelty": box[4],
                     "recapture_target": target,
                 }
             )
+            next_roi_id += 1
         rois_data[qp.name] = image_rois
         draw_boxes(img, rois, out_dir / qp.name)
 
@@ -299,9 +338,10 @@ def main():
             json.dump(rois_data, f, indent=2)
         print(f"ROI boxes saved to {args.rois_out}")
     print(
-        "\nNext step: command the recapture for each ROI target above, then run "
-        "dino_patch_localization.py with --downscale_size 0 on the recaptured "
-        "images to identify which reference feature each ROI actually is."
+        "\nNext step: command the recapture for each ROI target above (re-center "
+        "and descend - still capped at 128x128 per the contest constraint), then "
+        "run crop_classify.py on the recaptured images to identify which "
+        "reference feature each ROI actually is."
     )
 
 

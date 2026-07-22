@@ -1,19 +1,20 @@
 """
 Stage 2 of the two-stage detect-then-classify pipeline.
 
-Stage 1 (stage1_saliency_roi.py) finds coarse ROI boxes on the 128x128
+Stage 1 (roi_detector.py) finds coarse ROI boxes on the 128x128
 operational frame without knowing what they are. This stage takes those
-boxes, crops them out of the (ideally recaptured, higher-resolution) image,
-and classifies each crop:
+boxes, crops them out of the (ideally recaptured - re-centered/closer,
+still 128x128; see the "contest constraint" note in roi_detector.py's
+docstring) image, and classifies each crop:
 
   1. Crop the box (with a little padding, since stage-1 boxes come from a
      coarse 9x9 patch grid and can clip the real object edges).
   2. Embed the WHOLE crop as one descriptor: mean-pool + L2-normalize all
-     of its DINOv2 patch tokens. This is the same pooling
-     dino_patch_localization.py uses to build each reference feature's
+     of its DINOv2 patch tokens. This is the same pooling iroc.py's
+     load_reference_descriptors() uses to build each reference feature's
      descriptor, so the two are directly comparable via cosine similarity.
   3. Compare the crop descriptor against:
-       - every reference feature descriptor (from dino_patch_localization's
+       - every reference feature descriptor (from iroc.py's
          load_reference_descriptors)
        - ONE averaged background descriptor (mean of the stage-1 background
          bank's centroids, re-normalized). Unlike stage 1 - which needs
@@ -22,15 +23,16 @@ and classifies each crop:
          that granularity. One average is a reasonable summary of "generic
          terrain" at this scale. (If a crop still mixes ROI + a lot of
          surrounding background because of padding, this is a place where
-         some resolution is being deliberately traded away - see notes in
-         the CLI --help and the accompanying reply.)
+         some of the crop's effective detail is being diluted by
+         background pixels rather than ROI pixels - see notes in the CLI
+         --help and the accompanying reply.)
   4. Whichever of {background, feature_1, ..., feature_N} has the highest
      similarity wins. The margin between the winner and runner-up is
      reported too, since a razor-thin margin is a good signal to flag for
      manual review rather than trust blindly.
 
 Usage:
-  python stage2_crop_classify.py \
+  python crop_classify.py \
       --rois_json ./stage1_rois/rois.json \
       --image_dir ./recaptured \
       --ref_dir ./reference_features \
@@ -281,8 +283,8 @@ def classify_crop(descriptor, reference_descriptors: dict, background_descriptor
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rois_json", required=True, help="ROI boxes JSON produced by stage1_saliency_roi.py --rois_out")
-    parser.add_argument("--image_dir", required=True, help="Directory of images to crop from (ideally recaptured/higher-res, matched by filename to rois_json keys)")
-    parser.add_argument("--ref_dir", required=True, help="Reference feature directory, same convention as dino_patch_localization.py")
+    parser.add_argument("--image_dir", required=True, help="Directory of images to crop from (ideally recaptured - re-centered/closer, still 128x128 - matched by filename to rois_json keys)")
+    parser.add_argument("--ref_dir", required=True, help="Reference feature directory, same convention as iroc.py")
     parser.add_argument("--background_bank", required=True, help=".npz background bank from stage1_saliency_roi.py build-background")
     parser.add_argument("--out_dir", default="./classified")
     parser.add_argument("--model", default="dinov2_vits14")
@@ -348,13 +350,39 @@ def main():
             # crop.save(out_dir / f"{Path(image_name).stem}_roi{i}_{result['label']}.jpg")
         # draw_boxes(img, roi["box"] + [roi["novelty"] + ['ROI']])
             to_draw_rois.append((roi['box'] + [roi['novelty']] + [result['label'].split('_')[0]]))
-            image_results.append({"box": roi["box"], **result})
+            image_results.append({"roi_id": roi.get("roi_id"), "box": roi["box"], **result})
         results[image_name] = image_results
         draw_boxes(img, to_draw_rois, out_dir / f"{image_name}")
 
     with open(out_dir / "classifications.json", "w") as f:
         json.dump(results, f, indent=2)
     print(f"\nClassified crops and classifications.json written to {out_dir}/")
+
+    # Fold labels back into the original rois_json, matched by roi_id, so
+    # that file becomes the single source of truth for "this ROI -> this
+    # label" without having to cross-reference classifications.json later.
+    label_by_roi_id = {
+        roi_result["roi_id"]: roi_result["label"]
+        for image_results in results.values()
+        for roi_result in image_results
+        if roi_result.get("roi_id") is not None
+    }
+
+    labeled_count = 0
+    for image_name, rois in rois_data.items():
+        for roi in rois:
+            roi_id = roi.get("roi_id")
+            if roi_id is None:
+                print(f"WARNING: ROI in {image_name} has no roi_id (stale rois_json?"
+                      f" re-run roi_detector.py to regenerate it) - leaving unlabeled")
+                continue
+            if roi_id in label_by_roi_id:
+                roi["label"] = label_by_roi_id[roi_id]
+                labeled_count += 1
+
+    with open(args.rois_json, "w") as f:
+        json.dump(rois_data, f, indent=2)
+    print(f"Attached {labeled_count} label(s) back into {args.rois_json}")
 
 
 if __name__ == "__main__":

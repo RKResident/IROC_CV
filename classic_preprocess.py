@@ -18,7 +18,7 @@ stats from a pooled sample of reference pixels instead - happy to extend
 this to that if useful.
 
 Usage:
-  python zscore_whiten_clahe.py \
+  python classic_preprocess.py \
       --dir iroc_new_references \
       --out_dir iroc_new_references_processed
 

@@ -1,0 +1,976 @@
+{
+  "x:+0.022_y:-2.177_z:+1.963__qx:-0.040_qy:-0.020_qz:+0.185_qw:-0.982__13:30:55__11-07-2026.112151.jpg": [
+    {
+      "box": [
+        14.222222222222221,
+        56.888888888888886,
+        71.11111111111111,
+        113.77777777777777
+      ],
+      "label": "ring",
+      "votes": 11,
+      "total_patches": 16,
+      "vote_fraction": 0.6875,
+      "runner_up": "rock",
+      "runner_up_votes": 5,
+      "vote_margin_frac": 0.375,
+      "mean_vote_similarity": 0.5665686726570129,
+      "all_votes": {
+        "ring": 11,
+        "rock": 5,
+        "__background__": 0
+      },
+      "tier": 64
+    },
+    {
+      "box": [
+        85.33333333333333,
+        28.444444444444443,
+        113.77777777777777,
+        56.888888888888886
+      ],
+      "label": "rock",
+      "votes": 4,
+      "total_patches": 4,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5899405032396317,
+      "all_votes": {
+        "ring": 0,
+        "rock": 4,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        0.0,
+        14.222222222222221,
+        14.222222222222221,
+        42.666666666666664
+      ],
+      "label": "ring",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "rock",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6570293605327606,
+      "all_votes": {
+        "ring": 2,
+        "rock": 0,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        56.888888888888886,
+        113.77777777777777,
+        85.33333333333333,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "rock",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5186954736709595,
+      "all_votes": {
+        "ring": 2,
+        "rock": 0,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:+0.239_y:-2.876_z:+1.702__qx:-0.039_qy:-0.050_qz:-0.912_qw:+0.406__13:31:05__11-07-2026.112362.jpg": [
+    {
+      "box": [
+        56.888888888888886,
+        85.33333333333333,
+        85.33333333333333,
+        128.0
+      ],
+      "label": "rock",
+      "votes": 5,
+      "total_patches": 6,
+      "vote_fraction": 0.8333333333333334,
+      "runner_up": "ring",
+      "runner_up_votes": 1,
+      "vote_margin_frac": 0.6666666666666666,
+      "mean_vote_similarity": 0.6167588114738465,
+      "all_votes": {
+        "ring": 1,
+        "rock": 5,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        85.33333333333333,
+        14.222222222222221,
+        128.0,
+        99.55555555555554
+      ],
+      "label": "ring",
+      "votes": 14,
+      "total_patches": 21,
+      "vote_fraction": 0.6666666666666666,
+      "runner_up": "rock",
+      "runner_up_votes": 7,
+      "vote_margin_frac": 0.3333333333333333,
+      "mean_vote_similarity": 0.600950470992497,
+      "all_votes": {
+        "ring": 14,
+        "rock": 7,
+        "__background__": 0
+      },
+      "tier": 64
+    },
+    {
+      "box": [
+        14.222222222222221,
+        28.444444444444443,
+        28.444444444444443,
+        56.888888888888886
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5282096266746521,
+      "all_votes": {
+        "ring": 0,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-0.111_y:+0.002_z:+0.366__qx:-0.001_qy:-0.002_qz:+0.000_qw:-1.000__13:30:24__11-07-2026.112252.jpg": [
+    {
+      "box": [
+        14.222222222222221,
+        28.444444444444443,
+        85.33333333333333,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 39,
+      "total_patches": 48,
+      "vote_fraction": 0.8125,
+      "runner_up": "__background__",
+      "runner_up_votes": 9,
+      "vote_margin_frac": 0.625,
+      "mean_vote_similarity": 0.3594864255342728,
+      "all_votes": {
+        "ring": 39,
+        "rock": 0,
+        "__background__": 9
+      },
+      "tier": 64
+    }
+  ],
+  "x:-0.204_y:-2.532_z:+1.821__qx:-0.018_qy:+0.020_qz:+0.637_qw:-0.770__13:30:54__11-07-2026.113043.jpg": [
+    {
+      "box": [
+        85.33333333333333,
+        42.666666666666664,
+        113.77777777777777,
+        99.55555555555554
+      ],
+      "label": "ring",
+      "votes": 4,
+      "total_patches": 8,
+      "vote_fraction": 0.5,
+      "runner_up": "rock",
+      "runner_up_votes": 4,
+      "vote_margin_frac": 0.0,
+      "mean_vote_similarity": 0.5717204809188843,
+      "all_votes": {
+        "ring": 4,
+        "rock": 4,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        28.444444444444443,
+        28.444444444444443,
+        56.888888888888886,
+        71.11111111111111
+      ],
+      "label": "rock",
+      "votes": 6,
+      "total_patches": 6,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.562277689576149,
+      "all_votes": {
+        "ring": 0,
+        "rock": 6,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        28.444444444444443,
+        99.55555555555554,
+        71.11111111111111,
+        128.0
+      ],
+      "label": "rock",
+      "votes": 6,
+      "total_patches": 6,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5887028773625692,
+      "all_votes": {
+        "ring": 0,
+        "rock": 6,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-0.320_y:-1.469_z:+2.162__qx:-0.011_qy:+0.097_qz:+0.396_qw:-0.913__13:31:02__11-07-2026.112575.jpg": [
+    {
+      "box": [
+        0.0,
+        71.11111111111111,
+        56.888888888888886,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 12,
+      "total_patches": 16,
+      "vote_fraction": 0.75,
+      "runner_up": "rock",
+      "runner_up_votes": 4,
+      "vote_margin_frac": 0.5,
+      "mean_vote_similarity": 0.5206581527988116,
+      "all_votes": {
+        "ring": 12,
+        "rock": 4,
+        "__background__": 0
+      },
+      "tier": 64
+    },
+    {
+      "box": [
+        85.33333333333333,
+        0.0,
+        99.55555555555554,
+        28.444444444444443
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6902272403240204,
+      "all_votes": {
+        "ring": 0,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        14.222222222222221,
+        14.222222222222221,
+        56.888888888888886,
+        28.444444444444443
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 3,
+      "vote_fraction": 0.6666666666666666,
+      "runner_up": "ring",
+      "runner_up_votes": 1,
+      "vote_margin_frac": 0.3333333333333333,
+      "mean_vote_similarity": 0.6966798901557922,
+      "all_votes": {
+        "ring": 1,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        71.11111111111111,
+        71.11111111111111,
+        99.55555555555554,
+        113.77777777777777
+      ],
+      "label": "rock",
+      "votes": 6,
+      "total_patches": 6,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.730566143989563,
+      "all_votes": {
+        "ring": 0,
+        "rock": 6,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-0.517_y:-0.914_z:+2.116__qx:-0.002_qy:+0.075_qz:+0.018_qw:-0.997__13:30:45__11-07-2026.112229.jpg": [
+    {
+      "box": [
+        14.222222222222221,
+        0.0,
+        99.55555555555554,
+        85.33333333333333
+      ],
+      "label": "rock",
+      "votes": 26,
+      "total_patches": 42,
+      "vote_fraction": 0.6190476190476191,
+      "runner_up": "__background__",
+      "runner_up_votes": 11,
+      "vote_margin_frac": 0.35714285714285715,
+      "mean_vote_similarity": 0.4921806947543071,
+      "all_votes": {
+        "ring": 5,
+        "rock": 26,
+        "__background__": 11
+      },
+      "tier": 64
+    },
+    {
+      "box": [
+        14.222222222222221,
+        85.33333333333333,
+        28.444444444444443,
+        113.77777777777777
+      ],
+      "label": "ring",
+      "votes": 1,
+      "total_patches": 2,
+      "vote_fraction": 0.5,
+      "runner_up": "rock",
+      "runner_up_votes": 1,
+      "vote_margin_frac": 0.0,
+      "mean_vote_similarity": 0.5933481454849243,
+      "all_votes": {
+        "ring": 1,
+        "rock": 1,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-0.549_y:-3.037_z:+1.804__qx:-0.080_qy:-0.032_qz:-0.958_qw:-0.272__13:31:07__11-07-2026.112206.jpg": [
+    {
+      "box": [
+        28.444444444444443,
+        28.444444444444443,
+        99.55555555555554,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 41,
+      "total_patches": 48,
+      "vote_fraction": 0.8541666666666666,
+      "runner_up": "rock",
+      "runner_up_votes": 5,
+      "vote_margin_frac": 0.75,
+      "mean_vote_similarity": 0.5507884796072797,
+      "all_votes": {
+        "ring": 41,
+        "rock": 5,
+        "__background__": 2
+      },
+      "tier": 64
+    }
+  ],
+  "x:-0.581_y:-1.828_z:+2.144__qx:-0.043_qy:+0.025_qz:+0.000_qw:-0.999__13:30:57__11-07-2026.112236.jpg": [
+    {
+      "box": [
+        28.444444444444443,
+        42.666666666666664,
+        71.11111111111111,
+        85.33333333333333
+      ],
+      "label": "rock",
+      "votes": 9,
+      "total_patches": 9,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.7095037235154046,
+      "all_votes": {
+        "ring": 0,
+        "rock": 9,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        113.77777777777777,
+        99.55555555555554,
+        128.0,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "rock",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6513644158840179,
+      "all_votes": {
+        "ring": 2,
+        "rock": 0,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        85.33333333333333,
+        0.0,
+        128.0,
+        28.444444444444443
+      ],
+      "label": "rock",
+      "votes": 6,
+      "total_patches": 6,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6658043464024862,
+      "all_votes": {
+        "ring": 0,
+        "rock": 6,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        71.11111111111111,
+        99.55555555555554,
+        85.33333333333333,
+        128.0
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5193837881088257,
+      "all_votes": {
+        "ring": 0,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-0.980_y:-1.516_z:+2.121__qx:-0.014_qy:+0.015_qz:+0.046_qw:-0.999__13:30:58__11-07-2026.112285.jpg": [
+    {
+      "box": [
+        42.666666666666664,
+        85.33333333333333,
+        85.33333333333333,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 8,
+      "total_patches": 9,
+      "vote_fraction": 0.8888888888888888,
+      "runner_up": "rock",
+      "runner_up_votes": 1,
+      "vote_margin_frac": 0.7777777777777778,
+      "mean_vote_similarity": 0.5171486362814903,
+      "all_votes": {
+        "ring": 8,
+        "rock": 1,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        99.55555555555554,
+        28.444444444444443,
+        128.0,
+        85.33333333333333
+      ],
+      "label": "rock",
+      "votes": 6,
+      "total_patches": 8,
+      "vote_fraction": 0.75,
+      "runner_up": "ring",
+      "runner_up_votes": 2,
+      "vote_margin_frac": 0.5,
+      "mean_vote_similarity": 0.5478799343109131,
+      "all_votes": {
+        "ring": 2,
+        "rock": 6,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        56.888888888888886,
+        0.0,
+        85.33333333333333,
+        42.666666666666664
+      ],
+      "label": "rock",
+      "votes": 6,
+      "total_patches": 6,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6408352553844452,
+      "all_votes": {
+        "ring": 0,
+        "rock": 6,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-1.080_y:-2.849_z:+1.865__qx:-0.085_qy:-0.026_qz:-0.857_qw:-0.508__13:31:08__11-07-2026.112138.jpg": [
+    {
+      "box": [
+        56.888888888888886,
+        71.11111111111111,
+        113.77777777777777,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 14,
+      "total_patches": 16,
+      "vote_fraction": 0.875,
+      "runner_up": "rock",
+      "runner_up_votes": 2,
+      "vote_margin_frac": 0.75,
+      "mean_vote_similarity": 0.6701685317925045,
+      "all_votes": {
+        "ring": 14,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 64
+    },
+    {
+      "box": [
+        56.888888888888886,
+        14.222222222222221,
+        85.33333333333333,
+        42.666666666666664
+      ],
+      "label": "rock",
+      "votes": 4,
+      "total_patches": 4,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6626760214567184,
+      "all_votes": {
+        "ring": 0,
+        "rock": 4,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        28.444444444444443,
+        71.11111111111111,
+        42.666666666666664,
+        99.55555555555554
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6104582846164703,
+      "all_votes": {
+        "ring": 0,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-1.101_y:-1.133_z:+2.057__qx:-0.008_qy:+0.060_qz:+0.285_qw:-0.957__13:30:48__11-07-2026.112522.jpg": [
+    {
+      "box": [
+        71.11111111111111,
+        99.55555555555554,
+        113.77777777777777,
+        128.0
+      ],
+      "label": "rock",
+      "votes": 6,
+      "total_patches": 6,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6895117660363516,
+      "all_votes": {
+        "ring": 0,
+        "rock": 6,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        0.0,
+        71.11111111111111,
+        42.666666666666664,
+        113.77777777777777
+      ],
+      "label": "rock",
+      "votes": 7,
+      "total_patches": 9,
+      "vote_fraction": 0.7777777777777778,
+      "runner_up": "ring",
+      "runner_up_votes": 2,
+      "vote_margin_frac": 0.5555555555555556,
+      "mean_vote_similarity": 0.49221561210496084,
+      "all_votes": {
+        "ring": 2,
+        "rock": 7,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        99.55555555555554,
+        71.11111111111111,
+        128.0,
+        85.33333333333333
+      ],
+      "label": "ring",
+      "votes": 1,
+      "total_patches": 2,
+      "vote_fraction": 0.5,
+      "runner_up": "rock",
+      "runner_up_votes": 1,
+      "vote_margin_frac": 0.0,
+      "mean_vote_similarity": 0.6579626798629761,
+      "all_votes": {
+        "ring": 1,
+        "rock": 1,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        56.888888888888886,
+        71.11111111111111,
+        85.33333333333333,
+        85.33333333333333
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.7012838125228882,
+      "all_votes": {
+        "ring": 0,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        85.33333333333333,
+        0.0,
+        113.77777777777777,
+        28.444444444444443
+      ],
+      "label": "rock",
+      "votes": 4,
+      "total_patches": 4,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5876799374818802,
+      "all_votes": {
+        "ring": 0,
+        "rock": 4,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-1.247_y:-2.000_z:+2.192__qx:-0.087_qy:+0.052_qz:-0.604_qw:-0.791__13:31:10__11-07-2026.112251.jpg": [
+    {
+      "box": [
+        14.222222222222221,
+        14.222222222222221,
+        85.33333333333333,
+        85.33333333333333
+      ],
+      "label": "__background__",
+      "votes": 19,
+      "total_patches": 36,
+      "vote_fraction": 0.5277777777777778,
+      "runner_up": "ring",
+      "runner_up_votes": 13,
+      "vote_margin_frac": 0.16666666666666666,
+      "mean_vote_similarity": 0.5420385034460771,
+      "all_votes": {
+        "ring": 13,
+        "rock": 4,
+        "__background__": 19
+      },
+      "tier": 64
+    },
+    {
+      "box": [
+        99.55555555555554,
+        56.888888888888886,
+        128.0,
+        85.33333333333333
+      ],
+      "label": "ring",
+      "votes": 2,
+      "total_patches": 4,
+      "vote_fraction": 0.5,
+      "runner_up": "rock",
+      "runner_up_votes": 2,
+      "vote_margin_frac": 0.0,
+      "mean_vote_similarity": 0.7082927823066711,
+      "all_votes": {
+        "ring": 2,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        28.444444444444443,
+        113.77777777777777,
+        56.888888888888886,
+        128.0
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5828354358673096,
+      "all_votes": {
+        "ring": 0,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-1.467_y:-1.525_z:+1.972__qx:-0.032_qy:-0.074_qz:-0.777_qw:+0.624__13:30:50__11-07-2026.112337.jpg": [
+    {
+      "box": [
+        0.0,
+        0.0,
+        42.666666666666664,
+        71.11111111111111
+      ],
+      "label": "ring",
+      "votes": 15,
+      "total_patches": 15,
+      "vote_fraction": 1.0,
+      "runner_up": "rock",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.569059693813324,
+      "all_votes": {
+        "ring": 15,
+        "rock": 0,
+        "__background__": 0
+      },
+      "tier": 64
+    },
+    {
+      "box": [
+        71.11111111111111,
+        71.11111111111111,
+        85.33333333333333,
+        99.55555555555554
+      ],
+      "label": "ring",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "rock",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6308401226997375,
+      "all_votes": {
+        "ring": 2,
+        "rock": 0,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        99.55555555555554,
+        99.55555555555554,
+        113.77777777777777,
+        128.0
+      ],
+      "label": "rock",
+      "votes": 2,
+      "total_patches": 2,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.433970108628273,
+      "all_votes": {
+        "ring": 0,
+        "rock": 2,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        56.888888888888886,
+        113.77777777777777,
+        85.33333333333333,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 1,
+      "total_patches": 2,
+      "vote_fraction": 0.5,
+      "runner_up": "rock",
+      "runner_up_votes": 1,
+      "vote_margin_frac": 0.0,
+      "mean_vote_similarity": 0.6777383685112,
+      "all_votes": {
+        "ring": 1,
+        "rock": 1,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ],
+  "x:-1.644_y:-2.116_z:+1.826__qx:-0.019_qy:-0.040_qz:-0.809_qw:+0.587__13:30:51__11-07-2026.112282.jpg": [
+    {
+      "box": [
+        85.33333333333333,
+        28.444444444444443,
+        128.0,
+        71.11111111111111
+      ],
+      "label": "rock",
+      "votes": 9,
+      "total_patches": 9,
+      "vote_fraction": 1.0,
+      "runner_up": "ring",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.5462848312324948,
+      "all_votes": {
+        "ring": 0,
+        "rock": 9,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        0.0,
+        42.666666666666664,
+        28.444444444444443,
+        99.55555555555554
+      ],
+      "label": "ring",
+      "votes": 8,
+      "total_patches": 8,
+      "vote_fraction": 1.0,
+      "runner_up": "rock",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6878751665353775,
+      "all_votes": {
+        "ring": 8,
+        "rock": 0,
+        "__background__": 0
+      },
+      "tier": 32
+    },
+    {
+      "box": [
+        56.888888888888886,
+        85.33333333333333,
+        71.11111111111111,
+        128.0
+      ],
+      "label": "ring",
+      "votes": 3,
+      "total_patches": 3,
+      "vote_fraction": 1.0,
+      "runner_up": "rock",
+      "runner_up_votes": 0,
+      "vote_margin_frac": 1.0,
+      "mean_vote_similarity": 0.6044132312138876,
+      "all_votes": {
+        "ring": 3,
+        "rock": 0,
+        "__background__": 0
+      },
+      "tier": 32
+    }
+  ]
+}
